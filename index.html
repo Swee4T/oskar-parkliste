@@ -1,0 +1,367 @@
+<!doctype html>
+<html lang="de">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="robots" content="noindex, nofollow">
+<meta name="theme-color" content="#0c0d10">
+<meta name="color-scheme" content="dark">
+<title>Parkliste</title>
+<link rel="icon" href="data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'><rect width='32' height='32' rx='8' fill='%230c0d10'/><rect x='8' y='7' width='16' height='18' rx='3' fill='none' stroke='%23e8b04b' stroke-width='2.5'/><path d='M12 13h8M12 18h5' stroke='%23e8b04b' stroke-width='2.5' stroke-linecap='round'/></svg>">
+<style>
+:root{
+  --bg:#0c0d10; --surface:#14161b; --surface2:#1b1e25; --line:#262a33;
+  --text:#ecebe6; --muted:#9a9da6; --faint:#6b6e78;
+  --accent:#e8b04b; --accent-ink:#1a1406;
+  --ok:#6fcf97; --warn:#e0a15a; --bad:#e07a6a;
+  --r:14px;
+  --sans: ui-sans-serif, system-ui, -apple-system, "Segoe UI", Roboto, "Helvetica Neue", Arial, sans-serif;
+  --mono: ui-monospace, SFMono-Regular, Menlo, Consolas, monospace;
+}
+*{box-sizing:border-box}
+html{-webkit-text-size-adjust:100%}
+body{
+  margin:0; background:var(--bg); color:var(--text); font-family:var(--sans);
+  font-size:16px; line-height:1.45;
+  padding: env(safe-area-inset-top) env(safe-area-inset-right) calc(32px + env(safe-area-inset-bottom)) env(safe-area-inset-left);
+  background-image: radial-gradient(120% 60% at 50% -10%, #1a1c23 0%, var(--bg) 60%);
+  background-repeat:no-repeat;
+}
+.wrap{max-width:680px; margin:0 auto; padding:20px 16px 0}
+header.top{display:flex; align-items:baseline; justify-content:space-between; gap:12px; margin-bottom:14px}
+h1{font-size:28px; letter-spacing:-.02em; margin:0; font-weight:700}
+.stand{font-family:var(--mono); font-size:12px; color:var(--faint)}
+h2{font-size:13px; text-transform:uppercase; letter-spacing:.09em; color:var(--muted); margin:30px 0 10px; font-weight:600}
+h2 .count{font-family:var(--mono); color:var(--faint); margin-left:6px; letter-spacing:0}
+
+/* Heute */
+.today{
+  background:var(--surface); border:1px solid var(--line); border-radius:18px;
+  padding:16px 16px 14px; position:relative; overflow:hidden;
+}
+.today::before{content:""; position:absolute; left:0; top:0; bottom:0; width:4px; background:var(--accent)}
+.today .kicker{font-family:var(--mono); font-size:12px; color:var(--accent); letter-spacing:.04em}
+.today h3{margin:4px 0 6px; font-size:21px; letter-spacing:-.01em; line-height:1.25}
+.today p{margin:0; color:var(--muted); font-size:15px}
+.stats{display:flex; gap:8px; margin-top:14px; flex-wrap:wrap}
+.stat{
+  flex:1 1 120px; background:var(--surface2); border-radius:12px; padding:10px 12px;
+  display:flex; flex-direction:column; gap:2px; min-width:0;
+}
+.stat b{font-size:22px; font-family:var(--mono); font-weight:600; line-height:1.1}
+.stat span{font-size:12px; color:var(--muted)}
+.stat.warn b{color:var(--warn)}
+.rule{
+  margin-top:10px; font-size:13.5px; color:var(--muted);
+  border-left:2px solid var(--line); padding-left:10px;
+}
+.rule b{color:var(--text); font-weight:600}
+
+/* Filter */
+.filters{position:sticky; top:0; z-index:5; padding:10px 0 8px; margin:0 -16px;
+  background:linear-gradient(var(--bg) 80%, rgba(12,13,16,0)); }
+.chips{display:flex; gap:8px; overflow-x:auto; padding:0 16px 4px; scrollbar-width:none; -webkit-overflow-scrolling:touch}
+.chips::-webkit-scrollbar{display:none}
+.chip{
+  flex:0 0 auto; border:1px solid var(--line); background:var(--surface); color:var(--text);
+  border-radius:999px; padding:8px 13px; font:inherit; font-size:14px; cursor:pointer;
+  display:inline-flex; align-items:center; gap:6px; min-height:38px;
+}
+.chip .n{font-family:var(--mono); font-size:12px; color:var(--faint)}
+.chip[aria-pressed="true"]{background:var(--accent); color:var(--accent-ink); border-color:var(--accent)}
+.chip[aria-pressed="true"] .n{color:var(--accent-ink); opacity:.7}
+.toggles{display:flex; gap:14px; padding:6px 16px 0; flex-wrap:wrap}
+.tg{display:inline-flex; align-items:center; gap:7px; font-size:13.5px; color:var(--muted); cursor:pointer; user-select:none}
+.tg input{accent-color:var(--accent); width:17px; height:17px; margin:0}
+
+/* Items */
+.group{margin-top:18px}
+.group h3{font-size:16px; margin:0 0 8px; display:flex; align-items:center; gap:8px; font-weight:650}
+.group h3 .n{font-family:var(--mono); font-size:12px; color:var(--faint); font-weight:400}
+.list{list-style:none; margin:0; padding:0; background:var(--surface); border:1px solid var(--line); border-radius:var(--r); overflow:hidden}
+.item{display:grid; grid-template-columns:40px 1fr 44px; align-items:start; border-top:1px solid var(--line)}
+.item:first-child{border-top:0}
+.item.done .title{text-decoration:line-through; color:var(--faint)}
+.item.done .note{opacity:.55}
+.check, .star{
+  background:none; border:0; padding:0; cursor:pointer; color:var(--faint);
+  display:flex; align-items:center; justify-content:center; min-height:48px;
+}
+.check span{
+  width:22px; height:22px; border-radius:7px; border:1.6px solid #3a3f4b; display:flex; align-items:center; justify-content:center;
+  margin-top:13px; align-self:flex-start; transition:background .15s, border-color .15s;
+}
+.check svg{width:14px; height:14px; opacity:0; stroke:var(--accent-ink)}
+.item.done .check span{background:var(--ok); border-color:var(--ok)}
+.item.done .check svg{opacity:1; stroke:#0c1a12}
+.star{min-height:48px; align-self:flex-start}
+.star svg{width:21px; height:21px; margin-top:13px; stroke:currentColor; fill:none; transition:transform .12s}
+.star[aria-pressed="true"]{color:var(--accent)}
+.star[aria-pressed="true"] svg{fill:var(--accent)}
+.star:active svg{transform:scale(.85)}
+.body{padding:12px 4px 12px 2px; min-width:0}
+.meta{display:flex; gap:8px; align-items:center; flex-wrap:wrap; font-family:var(--mono); font-size:12px; color:var(--faint); margin-bottom:3px}
+.tag{font-family:var(--sans); font-size:11.5px; padding:1px 7px; border-radius:999px; border:1px solid var(--line); color:var(--muted)}
+.tag.plan{color:var(--accent); border-color:rgba(232,176,75,.35)}
+.tag.bad{color:var(--bad); border-color:rgba(224,122,106,.4)}
+.tag.ok{color:var(--ok); border-color:rgba(111,207,151,.4)}
+.title{font-weight:600; font-size:15.5px; letter-spacing:-.005em}
+.note{color:var(--muted); font-size:14px; margin-top:3px}
+.src{display:inline-flex; align-items:center; gap:4px; margin-top:7px; font-size:13px; color:var(--text); text-decoration:none;
+  border-bottom:1px solid #3a3f4b; padding-bottom:1px}
+.src:hover{border-color:var(--accent)}
+.src svg{width:12px; height:12px; stroke:var(--muted)}
+.src.plain{border:0; color:var(--faint)}
+
+/* Termine */
+.termine li{display:grid; grid-template-columns:96px 1fr; gap:10px; padding:12px 14px; border-top:1px solid var(--line)}
+.termine li:first-child{border-top:0}
+.termine .when{font-family:var(--mono); font-size:12.5px; color:var(--accent); padding-top:2px}
+.termine .when.open{color:var(--warn)}
+
+details{margin-top:26px; background:var(--surface); border:1px solid var(--line); border-radius:var(--r)}
+details summary{cursor:pointer; padding:13px 14px; font-weight:600; font-size:15px; list-style:none; display:flex; justify-content:space-between}
+details summary::-webkit-details-marker{display:none}
+details summary::after{content:"+"; font-family:var(--mono); color:var(--faint)}
+details[open] summary::after{content:"–"}
+table{width:100%; border-collapse:collapse; font-size:13.5px}
+td,th{padding:8px 14px; text-align:left; border-top:1px solid var(--line)}
+th{color:var(--faint); font-weight:500; font-size:12px}
+td.mono{font-family:var(--mono); font-size:12.5px; color:var(--muted)}
+tr.today-row td{color:var(--accent)}
+.done-list li{grid-template-columns:84px 1fr}
+
+footer{margin-top:30px; color:var(--faint); font-size:12.5px; display:flex; justify-content:space-between; gap:10px; flex-wrap:wrap; align-items:center}
+footer button{background:none; border:1px solid var(--line); color:var(--muted); border-radius:999px; padding:6px 12px; font:inherit; font-size:12.5px; cursor:pointer}
+.empty{padding:22px 14px; color:var(--faint); text-align:center; font-size:14px; background:var(--surface); border:1px dashed var(--line); border-radius:var(--r)}
+:focus-visible{outline:2px solid var(--accent); outline-offset:2px}
+@media (min-width:640px){ h1{font-size:32px} .wrap{padding-top:32px} }
+</style>
+</head>
+<body>
+<div class="wrap">
+  <header class="top">
+    <h1>Parkliste</h1>
+    <div class="stand">Stand 17.12.2026</div>
+  </header>
+
+  <section class="today" aria-labelledby="heute">
+    <div class="kicker">HEUTE · DO 17.12. · 17:05–17:25 MEZ</div>
+    <h3 id="heute">Bachelorarbeit: Liste, was an der Implementierung noch fehlt</h3>
+    <p>Nachweis: Foto der Liste oder 2 Sätze in deinen eigenen Worten.</p>
+    <div class="stats">
+      <div class="stat"><b>3</b><span>Tage Streak</span></div>
+      <div class="stat warn"><b>Mi 16.12.</b><span>Compilerbau-Block noch offen</span></div>
+      <div class="stat"><b id="offen-count">–</b><span>geparkte Ideen offen</span></div>
+    </div>
+    <div class="rule"><b>Türsteher:</b> Geparkte Ideen machen wir erst auf, wenn dein Tagesblock mit Nachweis erledigt ist. Nachweis heißt Foto, Git-Commit oder 2 Sätze eigene Erklärung.</div>
+  </section>
+
+  <h2>Geparkte Ideen <span class="count" id="park-count"></span></h2>
+  <div class="filters">
+    <div class="chips" id="chips" role="group" aria-label="Kategorie"></div>
+    <div class="toggles">
+      <label class="tg"><input type="checkbox" id="only-fav"> Nur Favoriten</label>
+      <label class="tg"><input type="checkbox" id="hide-done"> Erledigte ausblenden</label>
+      <label class="tg"><input type="checkbox" id="hide-rej"> Abgelehnte ausblenden</label>
+    </div>
+  </div>
+  <div id="groups"></div>
+
+  <h2>Was wir noch tun wollen / Termine</h2>
+  <ul class="list termine" id="termine"></ul>
+
+  <details>
+    <summary>Geplante Blöcke bis 01.01.</summary>
+    <table>
+      <thead><tr><th>Tag</th><th>Fokus</th><th>Block (MEZ)</th><th>Status</th></tr></thead>
+      <tbody id="blocks"></tbody>
+    </table>
+  </details>
+
+  <h2>Erledigt bisher</h2>
+  <ul class="list termine done-list">
+    <li><span class="when" style="color:var(--ok)">So 13.12.</span><div><div class="title">Compilerbau: Scanner/Lexer/Parser</div><div class="note">Eigene Zusammenfassung im Chat.</div></div></li>
+    <li><span class="when" style="color:var(--ok)">Mo 14.12.</span><div><div class="title">Compilerbau: PL/0-Zuweisung als Produktionsregel</div><div class="note"><code>Identifier := expression</code></div></div></li>
+    <li><span class="when" style="color:var(--ok)">Di 15.12.</span><div><div class="title">Bachelorarbeit: PR #4 entscheiden</div><div class="note">PR #4 gemergt 16:59 MEZ.</div></div></li>
+  </ul>
+
+  <footer>
+    <span>Häkchen und Sterne bleiben nur in diesem Browser gespeichert.</span>
+    <button type="button" id="reset">Zurücksetzen</button>
+  </footer>
+</div>
+
+<script>
+const CATS = ["Compilerbau", "RLL-App", "Leben, Familie & Zukunft", "Tools & Automation", "Geld"];
+
+const ITEMS = [
+  { id:"3d", cat:"Compilerbau", date:"13.12.", title:"3D-Browser-Spiel in 1 HTML-Datei", src:"@TokenGremlin", url:"https://x.com/TokenGremlin/status/2131553197080576035", note:"Idee: 3D-Lernspiel für Compilerbau mit Codex/Astra 6.3 bauen.", wann:"geparkt" },
+
+  { id:"fred14", cat:"RLL-App", date:"14.12.", title:"frederickjames: Posts/Techniken studieren", src:"@frederickjames", url:"https://x.com/frederickjames", note:"Real-Life-Leveling-App umsetzen oder anderes Geld-Projekt (mit Codex/ChatGPT).", wann:"bis Tagesblock erledigt" },
+  { id:"benchan", cat:"RLL-App", date:"16.12.", title:"Prompt: 5 ambitionierte Content-Plays + Hintergrund-Systeme für 90 Tage", src:"@ItsMeBenChan", url:"https://x.com/ItsMeBenChan/status/2132738931296792682", note:"Evtl. später für einOskar/RLL.", wann:"nach Februar" },
+  { id:"fred16", cat:"RLL-App", date:"16.12.", title:"„fredbot first web sale“ – jetzt oder nie", src:"@frederickjames", url:"https://x.com/frederickjames/status/2133211233423892665", note:"B2C-Web-App mit Stripe, Hetzner, TikTok-API, Telegram. Nur die übertragbaren Hebel ggf. an den RLL-Bot.", wann:"nach Tagesblock" },
+
+  { id:"steroid", cat:"Leben, Familie & Zukunft", date:"13.12.", title:"The S-tier Steroid for your brain", src:"@basedethos", url:"https://x.com/basedethos/status/2129962331891442118", note:"X-Artikel zu Brain/Self-Improvement.", wann:"geparkt" },
+  { id:"tailscale", cat:"Leben, Familie & Zukunft", date:"16.12.", title:"Tailscale-Setup mit den Eltern", src:"aus dem Chat", note:"Eltern (Reutte, Starlink, Mac mini M1 + Apple TV) ↔ Stuttgart (Kabel 250 Mbit) für YouTube/Netflix Family. Exit Node in deinem Netz, Apple TV der Eltern nutzt ihn. Achtung Netflix-Haushaltsregeln.", wann:"nach Tagesblock, am besten Wochenende/Feiertage" },
+  { id:"ali", cat:"Leben, Familie & Zukunft", date:"17.12.", title:"„What do I do with my life? Here's how I break it down“", src:"YouTube-Post (vermutlich Ali Abdaal)", url:"https://youtube.com/post/UgkxZza68V2YaHi960ZomGcgByUHOW5HVFyb", note:"Du willst eine Web-App dafür. Nur das Titelbild war lesbar, der Karussell-Inhalt fehlt. Als RLL-Feature prüfen oder in den Familienplan.", wann:"nach BA-Block" },
+  { id:"basedlayer", cat:"Leben, Familie & Zukunft", date:"17.12.", title:"Welche Skills verlieren an Wert, welche 3 Jahre ausbauen?", src:"@basedlayer", url:"https://x.com/basedlayer/status/2133413653517087210", note:"Prompt zu Alexandr Wangs „Superintelligence is Arriving“.", wann:"Familienplan So 20.12.", plan:true },
+  { id:"jmrphy", cat:"Leben, Familie & Zukunft", date:"17.12.", title:"Herausfinden, was nur du kannst", src:"@jmrphy", url:"https://x.com/jmrphy/status/2133204003823505731", note:"Nicht Software bauen/verkaufen, sondern rausfinden, was nur du kannst, und den Rest mit KI automatisieren + Selbstverbesserungs-Schleife. Frage „Was kann nur ich?“.", wann:"Lebenskompass / Familienplan So 20.12.", plan:true },
+  { id:"hnshah", cat:"Leben, Familie & Zukunft", date:"17.12.", title:"KI-Agent geht deine letzten 30 Tage Arbeit durch", src:"@hnshah", url:"https://x.com/hnshah/status/2133408090892771331", note:"Wiederholte Tätigkeiten finden, die Software übernehmen könnte. Idee: einmal über ghd-Aufgaben/Chats laufen lassen.", wann:"erst nach BA-Nachweis · Familienplan So 20.12.", plan:true },
+
+  { id:"templates", cat:"Tools & Automation", date:"13.12.", title:"56 offizielle Grok-Bot-Templates", src:"@wtf4uk", url:"https://x.com/wtf4uk/status/2131901930989392029", note:"X-Post zu 1-Click-Bot-Templates (zitiert das 6-Bot-Setup von @m4lkxx).", wann:"geparkt" },
+  { id:"eggbot", cat:"Tools & Automation", date:"16.12.", title:"„dr eggbot v2“ – Bot, der andere Bots baut/verbessert", src:"@milesdeutscher", url:"https://x.com/milesdeutscher/status/2132681056163864667", note:"Bot-Setup.", wann:"frühestens nach Tagesblock, eher nach Februar" },
+  { id:"maestro", cat:"Tools & Automation", date:"16.12.", title:"Grok Page als tägliches Live-Dashboard / „persönliches OS“", src:"@maestrooth", url:"https://x.com/maestrooth/status/2132846285791076599", note:"Mögliche Verwendung: Coaching-Dashboard mit Streak + nächstem Block.", wann:"prüfen nach Lernblock" },
+
+  { id:"overnight", cat:"Geld", date:"13.12.", title:"Overnight-Bot-Prompt", src:"@51bodila", url:"https://x.com/51bodila/status/2131839252493467965", note:"Idee: Overnight-Agent statt Trading auf full-remote Nischen ohne Menschenkontakt (z. B. Domains, CS-Skins) übertragen.", wann:"geparkt" },
+  { id:"finance", cat:"Geld", date:"14.12.", title:"Grok Bot Finanz-Dashboard", src:"@bot", url:"https://x.com/bot/status/2132211481181856252", note:"Idee: Finance-Team für die Finanzen. Bot „Geld“ gibt es schon; ggf. Bankkonto über Finance-Connector (Plaid) dort anbinden.", wann:"geparkt" },
+  { id:"albus", cat:"Geld", date:"16.12.", title:"„Grok Bot macht 24/7 Geld mit Crypto/Aktien/Gold“", src:"@0xAlbus", url:"https://x.com/0xAlbus/status/2132835400834011238", note:"Bewertung: Hype/Glücksspiel, nicht machen. Einkommensentscheidung bleibt RLL.", wann:"abgelehnt", rejected:true }
+];
+
+const TERMINE = [
+  { id:"t-fam", when:"So 20.12.", title:"Familienplan mit echten Zahlen", note:"Dispo, Abschluss 28.02.2027, Einkommen, Wohnung Raum Landshut. Inkl. Lebenskompass, Frage „Was kann nur ich?“ und Skills vs. KI." },
+  { id:"t-sprint", when:"bis 31.12.", title:"13-Tage-BA-Sprint", note:"Implementierung fertig bis 31.12.2026. Die Skills setzt du selbst um." },
+  { id:"t-prof", when:"4./5. Jan", title:"Prof-Termin 2027", note:"Bis dahin alles fertig, danach nur noch die Doku." },
+  { id:"t-tail", when:"nach Nachweis", title:"Tailscale-Setup mit den Eltern", note:"Der Tailscale-Bot wird angelegt, sobald der Nachweis da ist." },
+  { id:"t-pruef", when:"Februar", title:"Compilerbau-Prüfung", note:"Prüfung im Februar 2027." },
+  { id:"t-ende", when:"28.02.", title:"Ende von Studium und Semester", note:"Danach prüfen wir die geparkten Ideen." },
+  { id:"t-rad", when:"offen", title:"Fahrrad-Versicherungsantworten", note:"Antworten von asspario/GVO stehen noch aus.", open:true }
+];
+
+const BLOCKS = [
+  ["Mi 16.12.","Compilerbau","15:15–15:35","offen"],
+  ["Do 17.12.","Bachelorarbeit","17:05–17:25","offen · heute"],
+  ["Fr 18.12.","Bachelorarbeit","18:05–18:25","offen"],
+  ["Sa 19.12.","Compilerbau","13:00–13:20","offen"],
+  ["So 20.12.","Bachelorarbeit","13:00–13:20","offen"],
+  ["Mo 21.12.","Compilerbau","16:35–16:55","offen"],
+  ["Di 22.12.","Bachelorarbeit","17:05–17:25","offen"],
+  ["Mi 23.12.","Compilerbau","13:00–13:20","offen"],
+  ["Do 24.12.","Bachelorarbeit","13:00–13:20","offen"],
+  ["Fr 25.12.","Bachelorarbeit","13:00–13:20","offen"],
+  ["Sa 26.12.","Compilerbau","13:00–13:20","offen"],
+  ["So 27.12.","Bachelorarbeit","13:00–13:20","offen"],
+  ["Mo 28.12.","Compilerbau","16:45–17:05","offen"],
+  ["Di 29.12.","Bachelorarbeit","17:05–17:25","offen"],
+  ["Mi 30.12.","Compilerbau","15:15–15:35","offen"],
+  ["Do 31.12.","Bachelorarbeit","13:00–13:20","offen"],
+  ["Fr 01.01.","Bachelorarbeit","13:00–13:20","offen"]
+];
+
+const KEY = "oskar-parkliste-v1";
+const defaults = { done:{}, fav:{}, cat:"Alle", onlyFav:false, hideDone:false, hideRej:false };
+let state = load();
+
+function load(){
+  try { const s = JSON.parse(localStorage.getItem(KEY) || "null"); return Object.assign({}, defaults, s || {}, { done: Object.assign({}, s && s.done), fav: Object.assign({}, s && s.fav) }); }
+  catch(e){ return JSON.parse(JSON.stringify(defaults)); }
+}
+function save(){ try { localStorage.setItem(KEY, JSON.stringify(state)); } catch(e){} }
+
+const esc = (s) => String(s).replace(/[&<>"']/g, c => ({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]));
+const CHECK = '<svg viewBox="0 0 16 16" fill="none" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><path d="M3 8.5l3.2 3L13 4.5"/></svg>';
+const STAR = '<svg viewBox="0 0 24 24" stroke-width="1.8" stroke-linejoin="round"><path d="M12 3.6l2.6 5.3 5.8.8-4.2 4.1 1 5.8L12 16.9l-5.2 2.7 1-5.8-4.2-4.1 5.8-.8z"/></svg>';
+const EXT = '<svg viewBox="0 0 16 16" fill="none" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M6 3h7v7M13 3L4 12"/></svg>';
+
+function visibleItems(){
+  return ITEMS.filter(i =>
+    (state.cat === "Alle" || i.cat === state.cat) &&
+    (!state.onlyFav || state.fav[i.id]) &&
+    !(state.hideDone && state.done[i.id]) &&
+    !(state.hideRej && i.rejected)
+  );
+}
+
+function renderChips(){
+  const opts = ["Alle", "★ Favoriten"].concat(CATS);
+  const el = document.getElementById("chips");
+  el.innerHTML = opts.map(o => {
+    let n, pressed;
+    if (o === "★ Favoriten") { n = ITEMS.filter(i => state.fav[i.id]).length; pressed = state.onlyFav; }
+    else if (o === "Alle") { n = ITEMS.length; pressed = state.cat === "Alle" && !state.onlyFav; }
+    else { n = ITEMS.filter(i => i.cat === o).length; pressed = state.cat === o && !state.onlyFav; }
+    return '<button type="button" class="chip" data-chip="' + esc(o) + '" aria-pressed="' + pressed + '">' + esc(o) + ' <span class="n">' + n + '</span></button>';
+  }).join("");
+}
+
+function itemHtml(i){
+  const done = !!state.done[i.id], fav = !!state.fav[i.id];
+  const tagCls = i.rejected ? "bad" : (i.plan ? "plan" : "");
+  const src = i.url
+    ? '<a class="src" href="' + esc(i.url) + '" target="_blank" rel="noopener noreferrer">' + esc(i.src) + EXT + '</a>'
+    : '<span class="src plain">' + esc(i.src) + '</span>';
+  return '<li class="item' + (done ? ' done' : '') + '" data-id="' + i.id + '">' +
+    '<button type="button" class="check" data-act="done" aria-pressed="' + done + '" aria-label="' + (done ? 'Als offen markieren' : 'Als erledigt markieren') + '"><span>' + CHECK + '</span></button>' +
+    '<div class="body">' +
+      '<div class="meta"><span>' + esc(i.date) + '</span><span class="tag ' + tagCls + '">' + esc(done ? 'erledigt' : i.wann) + '</span></div>' +
+      '<div class="title">' + esc(i.title) + '</div>' +
+      '<div class="note">' + esc(i.note) + '</div>' +
+      src +
+    '</div>' +
+    '<button type="button" class="star" data-act="fav" aria-pressed="' + fav + '" aria-label="' + (fav ? 'Favorit entfernen' : 'Als Favorit markieren') + '">' + STAR + '</button>' +
+  '</li>';
+}
+
+function renderGroups(){
+  const vis = visibleItems();
+  const el = document.getElementById("groups");
+  if (!vis.length) { el.innerHTML = '<div class="empty">Hier ist gerade nichts. Filter ändern oder Stern setzen.</div>'; }
+  else {
+    el.innerHTML = CATS.filter(c => vis.some(i => i.cat === c)).map(c => {
+      const list = vis.filter(i => i.cat === c);
+      return '<section class="group"><h3>' + esc(c) + ' <span class="n">' + list.length + '</span></h3><ul class="list">' + list.map(itemHtml).join("") + '</ul></section>';
+    }).join("");
+  }
+  const open = ITEMS.filter(i => !state.done[i.id] && !i.rejected).length;
+  document.getElementById("offen-count").textContent = open;
+  document.getElementById("park-count").textContent = vis.length + " von " + ITEMS.length;
+}
+
+function renderTermine(){
+  document.getElementById("termine").innerHTML = TERMINE.map(t => {
+    const done = !!state.done[t.id];
+    return '<li class="item' + (done ? ' done' : '') + '" data-id="' + t.id + '" style="grid-template-columns:40px 1fr">' +
+      '<button type="button" class="check" data-act="done" aria-pressed="' + done + '" aria-label="' + (done ? 'Als offen markieren' : 'Als erledigt markieren') + '"><span>' + CHECK + '</span></button>' +
+      '<div class="body"><div class="meta"><span class="' + (t.open ? '' : '') + '" style="' + (t.open && !done ? 'color:var(--warn)' : '') + '">' + esc(t.when) + '</span>' + (done ? '<span class="tag ok">erledigt</span>' : '') + '</div>' +
+      '<div class="title">' + esc(t.title) + '</div><div class="note">' + esc(t.note) + '</div></div></li>';
+  }).join("");
+}
+
+function renderAll(){
+  renderChips(); renderGroups(); renderTermine();
+  document.getElementById("only-fav").checked = state.onlyFav;
+  document.getElementById("hide-done").checked = state.hideDone;
+  document.getElementById("hide-rej").checked = state.hideRej;
+}
+
+document.getElementById("chips").addEventListener("click", e => {
+  const b = e.target.closest("[data-chip]"); if (!b) return;
+  const o = b.dataset.chip;
+  if (o === "★ Favoriten") { state.onlyFav = !state.onlyFav; }
+  else { state.cat = o; state.onlyFav = false; }
+  save(); renderAll();
+});
+document.body.addEventListener("click", e => {
+  const b = e.target.closest("[data-act]"); if (!b) return;
+  const id = b.closest("[data-id]").dataset.id;
+  const k = b.dataset.act;
+  state[k][id] = !state[k][id];
+  if (!state[k][id]) delete state[k][id];
+  save(); renderAll();
+});
+[["only-fav","onlyFav"],["hide-done","hideDone"],["hide-rej","hideRej"]].forEach(([id,k]) => {
+  document.getElementById(id).addEventListener("change", e => { state[k] = e.target.checked; save(); renderAll(); });
+});
+document.getElementById("reset").addEventListener("click", () => {
+  if (!confirm("Alle Häkchen, Sterne und Filter zurücksetzen?")) return;
+  state = JSON.parse(JSON.stringify(defaults)); save(); renderAll();
+});
+
+document.getElementById("blocks").innerHTML = BLOCKS.map(r =>
+  '<tr' + (r[0] === "Do 17.12." ? ' class="today-row"' : '') + '><td>' + r[0] + '</td><td>' + r[1] + '</td><td class="mono">' + r[2] + '</td><td class="mono">' + r[3] + '</td></tr>'
+).join("");
+
+renderAll();
+</script>
+</body>
+</html>
